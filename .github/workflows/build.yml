@@ -42,7 +42,34 @@ jobs:
 
       - name: Extract project
         run: unzip -q DastyarKelas-Android-source-0.1.zip
+      - name: Fix Java compatibility
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
 
+          p = Path("DastyarKelasAndroid/app/build.gradle")
+          s = p.read_text()
+
+          block = """    compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_1_8
+                  targetCompatibility JavaVersion.VERSION_1_8
+              }"""
+
+          if re.search(r'compileOptions\s*\{', s):
+              s = re.sub(
+                  r'compileOptions\s*\{.*?\n\s*\}',
+                  block,
+                  s,
+                  count=1,
+                  flags=re.S
+              )
+          else:
+              s = s.replace("android {", "android {\n" + block, 1)
+
+          p.write_text(s)
+          print("Java compatibility set to 1.8")
+          PY
       - name: Build APK
         working-directory: DastyarKelasAndroid
         run: gradle assembleDebug --no-daemon
