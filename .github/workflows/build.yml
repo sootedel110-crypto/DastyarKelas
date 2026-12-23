@@ -1,3 +1,4 @@
+
 name: Build Android APK
 
 on:
@@ -21,7 +22,6 @@ jobs:
       - name: Install Android SDK
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          chmod +x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" "platforms;android-29" "build-tools;29.0.3"
 
